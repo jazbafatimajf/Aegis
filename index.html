@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
+    />
+    <title>Aegis — Protect Your AI From Both Sides</title>
+    <meta
+      name="description"
+      content="Local-first AI leak guard, file & screenshot redactor, and live prompt-attack scanner & hardener. Catch secrets before you send, and harden your system prompt against attacks."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Aegis — Protect Your AI From Both Sides" />
+    <meta
+      property="og:description"
+      content="Protect your AI from both sides: what you send in, and what your AI can be tricked into saying. Runs detection locally in your browser."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Aegis — AI Input Guard & Prompt Hardener" />
+    <meta
+      name="twitter:description"
+      content="Catch secrets & PII locally before pasting into AI, redact screenshots & zips, and test + harden system prompts live."
+    />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1220'/><path d='M50 14L82 28V50C82 69 68 83 50 88C32 83 18 69 18 50V28L50 14Z' fill='%2310b981' fill-opacity='0.2' stroke='%2334d399' stroke-width='5'/><path d='M38 51L46 59L64 41' fill='none' stroke='%2334d399' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>"
+    />
+  </head>
+  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
