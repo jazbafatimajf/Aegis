@@ -10,7 +10,7 @@ import {
 import { findPromptBox, readTargetText, writeTargetTextSafely, type EditableTarget } from './domGuard';
 import { loadSettings, saveSettings, type ExtensionSettings } from './storage';
 
-const HOST_ID = 'aegis-ext-root';
+const HOST_ID = 'vigil-ext-root';
 
 class AegisContentGuard {
   private settings: ExtensionSettings | null = null;
@@ -192,7 +192,7 @@ class AegisContentGuard {
     const badge = document.createElement('button');
     badge.type = 'button';
     badge.className = 'badge clean';
-    badge.textContent = 'Aegis: 0';
+    badge.textContent = 'VIGIL: 0';
     badge.addEventListener('click', () => {
       this.drawerOpen = !this.drawerOpen;
       this.drawerEl?.classList.toggle('open', this.drawerOpen);
@@ -207,7 +207,7 @@ class AegisContentGuard {
     header.className = 'row';
     const title = document.createElement('span');
     title.className = 'title';
-    title.textContent = 'Aegis Input Guard';
+    title.textContent = 'VIGIL Input Guard';
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'btn';
@@ -269,7 +269,7 @@ class AegisContentGuard {
     const modalMsg = document.createElement('div');
     modalMsg.style.fontSize = '12px';
     modalMsg.textContent =
-      'Aegis found critical or high-severity sensitive data in your prompt. Mask before sending?';
+      'VIGIL found critical or high-severity sensitive data in your prompt. Mask before sending?';
     const modalBtns = document.createElement('div');
     modalBtns.className = 'row';
     const maskFirstBtn = document.createElement('button');
@@ -395,7 +395,7 @@ class AegisContentGuard {
   private renderFindings() {
     if (!this.badgeBtn || !this.listEl) return;
     const count = this.findings.length;
-    this.badgeBtn.textContent = `Aegis: ${count}`;
+    this.badgeBtn.textContent = `VIGIL: ${count}`;
     this.badgeBtn.className = count > 0 ? 'badge has-findings' : 'badge clean';
 
     // Clear safely

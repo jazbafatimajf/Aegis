@@ -1,21 +1,73 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --color-vigil-teal: #57B8A6;
+  --color-vigil-teal-dark: #3E9B8A;
+  --color-vigil-teal-light: #E8F7F4;
+  --color-vigil-navy: #183A63;
+  --color-vigil-navy-dark: #0F172A;
+}
+
 @layer base {
   :root {
-    color-scheme: dark;
+    color-scheme: light;
   }
 
   body {
-    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
+    background-color: #ffffff;
+    color: #0f172a;
   }
 
   code, pre, textarea.font-mono {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-family: var(--font-mono);
   }
+}
+
+/* Subtle ambient bottom hero glow inspired by clean editorial SaaS design */
+.hero-glow {
+  background:
+    radial-gradient(55% 45% at 50% 100%, rgba(87, 184, 166, 0.22) 0%, rgba(24, 58, 99, 0.06) 52%, rgba(255, 255, 255, 0) 100%),
+    linear-gradient(180deg, #FFFFFF 0%, #FAFCFC 100%);
+}
+
+/* Subtle grid pattern for technical authenticity */
+.subtle-grid {
+  background-size: 36px 36px;
+  background-image:
+    linear-gradient(to right, rgba(24, 58, 99, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(24, 58, 99, 0.035) 1px, transparent 1px);
+}
+
+/* Custom scrollbar for code/prompt boxes */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+.logo-pupil {
+  transform-origin: 50px 50px;
+  transition: transform 0.25s ease;
+}
+.brand-lockup:hover .logo-pupil {
+  transform: scale(1.12);
 }
 
 /* Accessible focus outlines */
 :focus-visible {
-  outline: 2px solid rgb(52 211 153);
+  outline: 2px solid #57B8A6;
   outline-offset: 2px;
 }
