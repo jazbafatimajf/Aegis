@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aegis AI Guard</title>
+    <style>
+      body {
+        width: 300px;
+        margin: 0;
+        padding: 14px;
+        background: #020617;
+        color: #f1f5f9;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+      }
+      .row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+      .card {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 10px;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+      .btn {
+        display: block;
+        width: 100%;
+        text-align: center;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #f8fafc;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        box-sizing: border-box;
+        margin-top: 6px;
+      }
+      .btn.primary { background: #10b981; border-color: #10b981; color: #022c22; }
+      label { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+      .muted { color: #94a3b8; font-size: 11px; }
+    </style>
+  </head>
+  <body>
+    <div class="row">
+      <strong>Aegis AI Guard</strong>
+      <span class="muted">100% local</span>
+    </div>
+
+    <div class="card">
+      <label>
+        <span>Enable Input Guard</span>
+        <input id="toggle-guard" type="checkbox" />
+      </label>
+    </div>
+
+    <div class="card">
+      <label>
+        <span>Warn before sending (Enter)</span>
+        <input id="toggle-warn" type="checkbox" />
+      </label>
+    </div>
+
+    <div class="card">
+      <div class="muted">Sensitive items masked locally</div>
+      <div id="masked-count" style="font-size: 20px; font-weight: 700; color: #34d399; margin-top: 2px;">0</div>
+    </div>
+
+    <a id="open-webapp" class="btn primary" href="#" target="_blank" rel="noreferrer">Open Aegis Web App</a>
+    <button id="open-options" class="btn" type="button">Site List &amp; Options</button>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aegis Extension Options</title>
+    <style>
+      body {
+        max-width: 720px;
+        margin: 24px auto;
+        padding: 0 16px;
+        background: #020617;
+        color: #f1f5f9;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        font-size: 13px;
+      }
+      .card {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 14px;
+        padding: 16px;
+        margin-bottom: 16px;
+      }
+      input[type="text"], input[type="url"] {
+        background: #020617;
+        border: 1px solid #334155;
+        color: #f8fafc;
+        border-radius: 8px;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .btn {
+        border: 1px solid #334155;
+        background: #1e293b;
+        color: #f8fafc;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn.primary { background: #10b981; border-color: #10b981; color: #022c22; }
+      .site-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 0;
+        border-bottom: 1px solid #1e293b;
+      }
+      .muted { color: #94a3b8; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <h1>Aegis Extension Options</h1>
+    <p class="muted">
+      All scanning runs locally in your browser. Anonymous telemetry counts remain off unless you opt in below.
+    </p>
+
+    <div class="card">
+      <h2>Protected AI Chat Sites</h2>
+      <div id="sites-list"></div>
+      <div style="display: flex; gap: 8px; margin-top: 12px;">
+        <input id="new-site-host" type="text" placeholder="example.ai" style="flex: 1;" />
+        <button id="add-site-btn" class="btn primary" type="button">Add site</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Opt-in Anonymous Telemetry (Off by Default)</h2>
+      <label style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px;">
+        <input id="telemetry-optin" type="checkbox" />
+        <span>Send only anonymous masked counts to Supabase <code>increment_leak</code></span>
+      </label>
+      <div style="display: grid; gap: 8px;">
+        <input id="supabase-url" type="url" placeholder="Optional Supabase Project URL (https://...supabase.co)" />
+        <input id="supabase-key" type="text" placeholder="Optional Supabase Anon Key" />
+        <input id="webapp-url" type="url" placeholder="Aegis Web App URL" />
+      </div>
+      <div style="margin-top: 12px; display: flex; align-items: center; gap: 10px;">
+        <button id="save-options" class="btn primary" type="button">Save Options</button>
+        <span id="save-status" class="muted"></span>
+      </div>
+    </div>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,27 @@
+project_id = "aegis"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+enable_anonymous_sign_ins = true
+
+[functions.run-attack]
+verify_jwt = true
+
+[functions.harden-round]
+verify_jwt = true
+
+[functions.vision-check]
+verify_jwt = true
+
+[functions.deep-check]
+verify_jwt = true
+
+[functions.fetch-repo]
+verify_jwt = true
