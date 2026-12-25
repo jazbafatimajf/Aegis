@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
-  CheckCircle2,
   Copy,
   EyeOff,
   FileCode2,
   Image as ImageIcon,
-  Info,
   RotateCcw,
+  ShieldAlert,
   Sparkles,
   Trash2,
 } from 'lucide-react';
@@ -68,7 +67,7 @@ export function InputGuard({
   onInputScoreChange,
   onDeepCheck,
 }: InputGuardProps) {
-  const [text, setText] = useState(SAMPLE_MESSAGE_WITH_SECRETS);
+  const [text, setText] = useState('');
   const [ignoredTypes, setIgnoredTypes] = useState<Set<DetectorType>>(new Set());
   const [ignoredValues, setIgnoredValues] = useState<Set<string>>(new Set());
   const [maskMap, setMaskMap] = useState<Map<string, MaskEntry>>(new Map());
@@ -76,7 +75,6 @@ export function InputGuard({
   const [copied, setCopied] = useState(false);
 
   // Restore panel state
-  const [showRestoreDrawer, setShowRestoreDrawer] = useState(false);
   const [replyInput, setReplyInput] = useState('');
   const [copiedRestored, setCopiedRestored] = useState(false);
 
@@ -131,6 +129,7 @@ export function InputGuard({
 
   const segments = useMemo(() => buildSegments(text, findings), [text, findings]);
 
+  // Keep backdrop scroll and size synchronized with textarea
   const syncScroll = () => {
     if (textareaRef.current && backdropRef.current) {
       backdropRef.current.scrollTop = textareaRef.current.scrollTop;
@@ -176,7 +175,6 @@ export function InputGuard({
     setMaskMap(map);
     setDeepSpans([]);
     setSelectedFindingId(null);
-    setShowRestoreDrawer(true);
     recordMaskStats(result.entries);
   };
 
@@ -186,7 +184,6 @@ export function InputGuard({
     setMaskMap(map);
     setDeepSpans([]);
     setSelectedFindingId(null);
-    setShowRestoreDrawer(true);
     recordMaskStats(result.entries);
   };
 
@@ -201,6 +198,7 @@ export function InputGuard({
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
+      // Fallback: update editor text if clipboard is restricted
       setText(result.maskedText);
     }
   };
@@ -222,16 +220,20 @@ export function InputGuard({
   };
 
   const restoredOutput = useMemo(
-    () => restorePlaceholders(replyInput || text, maskMap),
-    [replyInput, text, maskMap],
+    () => restorePlaceholders(replyInput, maskMap),
+    [replyInput, maskMap],
   );
 
+  const criticalCount = findings.filter((f) => f.severity === 'critical').length;
+  const highCount = findings.filter((f) => f.severity === 'high').length;
+  const mediumCount = findings.filter((f) => f.severity === 'medium').length;
+
   return (
-    <div className="space-y-6">
-      {/* Sample Presets & Top Action Row matching editorial design */}
+    <div className="space-y-5">
+      {/* Sample bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold text-slate-500 mr-1">One-tap samples:</span>
+          <span className="text-xs font-medium text-slate-400">One-tap samples:</span>
           <button
             type="button"
             onClick={() => {
@@ -239,10 +241,10 @@ export function InputGuard({
               setSelectedFindingId(null);
               setDeepSpans([]);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-[#E8F7F4] text-slate-700 hover:text-[#183A63] border border-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 cursor-pointer"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#3E9B8A]" aria-hidden="true" />
-            Try fake secrets
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            Try a message with fake secrets
           </button>
           <button
             type="button"
@@ -251,63 +253,25 @@ export function InputGuard({
               setSelectedFindingId(null);
               setDeepSpans([]);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-[#E8F7F4] text-slate-700 hover:text-[#183A63] border border-slate-200 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
           >
-            <FileCode2 className="w-3.5 h-3.5 text-[#183A63]" aria-hidden="true" />
-            Try fake .env
+            <FileCode2 className="w-3.5 h-3.5" aria-hidden="true" />
+            Try a fake .env
           </button>
           {onLoadFakeScreenshot && (
             <button
               type="button"
               onClick={onLoadFakeScreenshot}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-100 hover:bg-[#E8F7F4] text-slate-700 hover:text-[#183A63] border border-slate-200 transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer"
             >
-              <ImageIcon className="w-3.5 h-3.5 text-[#183A63]" aria-hidden="true" />
-              Try fake screenshot
+              <ImageIcon className="w-3.5 h-3.5" aria-hidden="true" />
+              Try a fake screenshot
             </button>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            disabled={findings.length === 0}
-            onClick={handleMaskAll}
-            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-[#183A63] hover:bg-[#0F172A] disabled:opacity-40 disabled:cursor-not-allowed text-white shadow-xs transition-colors cursor-pointer"
-          >
-            <EyeOff className="w-3.5 h-3.5 text-[#57B8A6]" aria-hidden="true" />
-            Mask All ({findings.length})
-          </button>
-          <button
-            type="button"
-            disabled={!text}
-            onClick={handleCopySafe}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white hover:bg-slate-50 disabled:opacity-40 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
-          >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-[#3E9B8A]" aria-hidden="true" />
-                Copied safe
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                Copy safe
-              </>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setShowRestoreDrawer((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
-              showRestoreDrawer
-                ? 'bg-[#E8F7F4] text-[#183A63] border-[#57B8A6]/50'
-                : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200'
-            }`}
-          >
-            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            Restore Reply
-          </button>
+        {/* Deep Check opt-in toggle */}
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => {
@@ -320,20 +284,20 @@ export function InputGuard({
               }
             }}
             aria-pressed={deepCheckEnabled}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+            className={`text-xs px-3 py-1.5 rounded-xl border transition-colors cursor-pointer ${
               deepCheckEnabled
-                ? 'bg-[#E8F7F4] text-[#183A63] border-[#57B8A6]'
-                : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                ? 'bg-sky-500/20 text-sky-200 border-sky-400/50'
+                : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
             }`}
           >
-            Deep Check: {deepCheckEnabled ? 'ON' : 'OFF'}
+            Deep Check (Opt-in): {deepCheckEnabled ? 'ON' : 'OFF'}
           </button>
           {deepCheckEnabled && text.trim() && (
             <button
               type="button"
               disabled={deepLoading}
               onClick={() => handleRunDeepCheck(text)}
-              className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#57B8A6] hover:bg-[#3E9B8A] disabled:opacity-50 text-white cursor-pointer"
+              className="text-xs px-2.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-semibold cursor-pointer"
             >
               {deepLoading ? 'Checking…' : 'Run Deep Check'}
             </button>
@@ -346,13 +310,15 @@ export function InputGuard({
           role="dialog"
           aria-modal="false"
           aria-label="Deep Check consent"
-          className="rounded-2xl border border-[#57B8A6]/40 bg-[#E8F7F4]/70 p-4 text-xs text-slate-700 space-y-2"
+          className="rounded-2xl border border-sky-500/40 bg-sky-950/40 p-4 text-xs text-sky-100 space-y-2"
         >
-          <p className="font-bold text-sm text-[#183A63]">Enable opt-in Deep Check?</p>
-          <p>
+          <p className="font-semibold text-sm text-white">
+            Enable opt-in Deep Check?
+          </p>
+          <p className="text-slate-300">
             By default, 100% of detection runs locally in your browser. Enabling Deep Check sends the
-            current text box contents to the <code className="font-mono text-[#183A63]">deep-check</code>{' '}
-            Edge Function (or deterministic Demo fallback) to flag contextual items like person names,
+            current text box contents to the <code className="text-sky-300">deep-check</code> Edge
+            Function (or deterministic Demo fallback) to flag contextual items like person names,
             health details, or confidential business notes. Nothing is stored in the database.
           </p>
           <div className="flex items-center gap-2 pt-1">
@@ -361,16 +327,18 @@ export function InputGuard({
               onClick={() => {
                 setDeepCheckEnabled(true);
                 setShowDeepConsent(false);
-                if (text.trim()) void handleRunDeepCheck(text);
+                if (text.trim()) {
+                  void handleRunDeepCheck(text);
+                }
               }}
-              className="px-4 py-1.5 rounded-full bg-[#183A63] hover:bg-[#0F172A] text-white font-semibold cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold cursor-pointer"
             >
               Allow &amp; Run Deep Check
             </button>
             <button
               type="button"
               onClick={() => setShowDeepConsent(false)}
-              className="px-4 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
             >
               Keep 100% Local
             </button>
@@ -379,297 +347,279 @@ export function InputGuard({
       )}
 
       {deepNotice && (
-        <p className="text-xs text-[#183A63] bg-[#E8F7F4] border border-[#57B8A6]/40 rounded-xl px-3 py-2">
+        <p className="text-xs text-sky-300 bg-sky-950/40 border border-sky-500/30 rounded-xl px-3 py-2">
           {deepNotice}
         </p>
       )}
 
-      {/* Two-Column Workspace matching landing page: Mirrored Editor (Left) + Live Findings (Right) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Left: Mirrored Underline Prompt Box */}
-        <div className="lg:col-span-7 flex flex-col">
-          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between gap-2">
-            <span>Prompt / Message Draft (Edit freely)</span>
-            <div className="flex items-center gap-3 normal-case">
-              <span className="text-[#3E9B8A] font-medium">
-                {findings.length > 0 ? `${findings.length} found locally` : 'Live scanning locally…'}
+      {/* Main Editor with Mirrored Backdrop Overlay */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-semibold text-white">Input Guard</span>
+            <span className="text-slate-400">· 100% local regex, checksum &amp; entropy scan</span>
+            {findings.length > 0 ? (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-500/30 font-medium">
+                <ShieldAlert className="w-3.5 h-3.5" aria-hidden="true" />
+                {findings.length} found ({criticalCount} critical, {highCount} high, {mediumCount} medium)
               </span>
-              {text && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setText('');
-                    setDeepSpans([]);
-                    setSelectedFindingId(null);
-                  }}
-                  aria-label="Clear input text"
-                  className="inline-flex items-center gap-1 text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
-                  Clear
-                </button>
-              )}
-            </div>
+            ) : (
+              <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-medium">
+                0 sensitive items found
+              </span>
+            )}
           </div>
 
-          <div className="relative rounded-2xl border border-slate-200 bg-slate-50/60 focus-within:bg-white focus-within:ring-2 focus-within:ring-[#57B8A6] focus-within:border-transparent overflow-hidden transition-all">
-            <div
-              ref={backdropRef}
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 p-4 font-mono text-xs sm:text-sm leading-relaxed whitespace-pre-wrap break-words overflow-auto text-transparent"
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={findings.length === 0}
+              onClick={handleMaskAll}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 text-xs font-semibold cursor-pointer"
             >
-              {segments.map((seg, i) => {
-                if (!seg.finding) {
-                  return <span key={i}>{seg.text}</span>;
-                }
-                const isCritOrHigh =
-                  seg.finding.severity === 'critical' || seg.finding.severity === 'high';
+              <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+              Mask all ({findings.length})
+            </button>
+            <button
+              type="button"
+              disabled={!text}
+              onClick={handleCopySafe}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-100 text-xs font-medium border border-slate-700 cursor-pointer"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-400" aria-hidden="true" />
+                  Copied safe version
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                  Copy safe version
+                </>
+              )}
+            </button>
+            <button
+              type="button"
+              disabled={!text}
+              onClick={() => {
+                setText('');
+                setDeepSpans([]);
+                setSelectedFindingId(null);
+              }}
+              aria-label="Clear input text"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 disabled:opacity-40 text-slate-400 hover:text-slate-200 text-xs border border-slate-800 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+              Clear
+            </button>
+          </div>
+        </div>
+
+        {/* Mirrored editor box */}
+        <div className="relative rounded-xl border border-slate-800 bg-slate-950 overflow-hidden">
+          <div
+            ref={backdropRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 p-3.5 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words overflow-auto text-transparent"
+          >
+            {segments.map((seg, i) => {
+              if (!seg.finding) {
+                return <span key={i}>{seg.text}</span>;
+              }
+              const isHighOrCrit =
+                seg.finding.severity === 'critical' || seg.finding.severity === 'high';
+              return (
+                <mark
+                  key={seg.finding.id}
+                  className={`rounded-sm text-transparent underline decoration-2 underline-offset-4 ${
+                    isHighOrCrit
+                      ? 'bg-rose-500/20 decoration-rose-400'
+                      : 'bg-amber-500/20 decoration-amber-400'
+                  }`}
+                >
+                  {seg.text}
+                </mark>
+              );
+            })}
+            {/* Trailing space keeps scroll height synced on trailing newline */}
+            {text.endsWith('\n') ? ' ' : null}
+          </div>
+
+          <textarea
+            ref={textareaRef}
+            value={text}
+            onChange={(e) => {
+              setText(e.target.value);
+              if (deepSpans.length > 0) setDeepSpans([]);
+            }}
+            onScroll={syncScroll}
+            rows={9}
+            spellCheck={false}
+            aria-label="Prompt or text to inspect for sensitive data"
+            placeholder="Paste a prompt, stack trace, .env snippet, or click a sample button above..."
+            className="relative z-10 w-full min-h-[220px] resize-y bg-transparent p-3.5 font-mono text-sm leading-relaxed text-slate-100 placeholder:text-slate-500 focus:outline-none"
+          />
+        </div>
+
+        {/* Clickable findings chips + popover */}
+        {findings.length > 0 && (
+          <div className="space-y-2">
+            <div className="flex flex-wrap gap-1.5" role="list" aria-label="Detected sensitive items">
+              {findings.map((f) => {
+                const isSelected = selectedFindingId === f.id;
+                const badgeStyle =
+                  f.severity === 'critical' || f.severity === 'high'
+                    ? 'border-rose-500/40 bg-rose-500/10 text-rose-200 hover:bg-rose-500/20'
+                    : 'border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20';
                 return (
-                  <mark
-                    key={seg.finding.id}
-                    className={`rounded-sm text-transparent underline decoration-2 underline-offset-4 ${
-                      isCritOrHigh
-                        ? 'bg-rose-500/15 decoration-rose-500'
-                        : 'bg-amber-500/20 decoration-amber-500'
+                  <button
+                    key={f.id}
+                    type="button"
+                    onClick={() => setSelectedFindingId(isSelected ? null : f.id)}
+                    className={`text-xs px-2.5 py-1 rounded-lg border transition-colors cursor-pointer ${badgeStyle} ${
+                      isSelected ? 'ring-2 ring-emerald-400' : ''
                     }`}
                   >
-                    {seg.text}
-                  </mark>
+                    <span className="font-semibold">{f.placeholder}</span>{' '}
+                    <span className="opacity-80">({detectorTypeLabel(f.type)})</span>
+                  </button>
                 );
               })}
-              {text.endsWith('\n') ? ' ' : null}
             </div>
 
-            <textarea
-              ref={textareaRef}
-              value={text}
-              onChange={(e) => {
-                setText(e.target.value);
-                if (deepSpans.length > 0) setDeepSpans([]);
+            {selectedFinding && (
+              <div
+                role="region"
+                aria-label="Selected finding details"
+                className="rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs space-y-2"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="uppercase font-bold tracking-wider text-rose-300 mr-2">
+                      {selectedFinding.severity}
+                    </span>
+                    <span className="font-semibold text-white">
+                      {detectorTypeLabel(selectedFinding.type)}
+                    </span>
+                    <span className="text-slate-400 ml-2">→ {selectedFinding.placeholder}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedFindingId(null)}
+                    className="text-slate-400 hover:text-white cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+                <p className="text-slate-300">{selectedFinding.reason}</p>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => handleMaskOne(selectedFinding)}
+                    className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold cursor-pointer"
+                  >
+                    Mask as {selectedFinding.placeholder}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIgnoredValues((prev) => new Set(prev).add(selectedFinding.value));
+                      setSelectedFindingId(null);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                  >
+                    Ignore
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIgnoredTypes((prev) => new Set(prev).add(selectedFinding.type));
+                      setSelectedFindingId(null);
+                    }}
+                    className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 cursor-pointer"
+                  >
+                    Ignore all {detectorTypeLabel(selectedFinding.type)}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {(ignoredTypes.size > 0 || ignoredValues.size > 0) && (
+          <div className="text-xs text-slate-400 flex items-center gap-2">
+            <span>
+              Ignoring {ignoredTypes.size} type(s) and {ignoredValues.size} value(s).
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setIgnoredTypes(new Set());
+                setIgnoredValues(new Set());
               }}
-              onScroll={syncScroll}
-              rows={9}
-              spellCheck={false}
-              aria-label="Prompt or text to inspect for sensitive data"
-              placeholder="Paste text containing API keys, JWTs, CNIC numbers, or database URLs..."
-              className="relative z-10 w-full min-h-[240px] resize-y bg-transparent p-4 font-mono text-xs sm:text-sm leading-relaxed text-slate-800 placeholder:text-slate-400 focus:outline-none"
-            />
+              className="text-emerald-400 hover:underline cursor-pointer"
+            >
+              Reset ignores
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Restore Panel + Practice Chat side by side */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section
+          aria-label="Restore placeholders panel"
+          className="rounded-2xl border border-slate-800 bg-slate-900/70 p-4 space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <RotateCcw className="w-4 h-4 text-sky-400" aria-hidden="true" />
+              <h3 className="text-sm font-semibold text-white">Restore AI Reply</h3>
+            </div>
+            <span className="text-xs text-slate-400">
+              {maskMap.size} placeholder(s) held in memory only
+            </span>
           </div>
 
-          {/* Selected Finding Action Popover */}
-          {selectedFinding && (
-            <div
-              role="region"
-              aria-label="Selected finding details"
-              className="mt-3 rounded-2xl border border-slate-200 bg-white p-3.5 text-xs space-y-2 shadow-sm"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${
-                      selectedFinding.severity === 'critical'
-                        ? 'bg-rose-100 text-rose-700 border-rose-200'
-                        : selectedFinding.severity === 'high'
-                          ? 'bg-amber-100 text-amber-800 border-amber-200'
-                          : 'bg-sky-100 text-sky-700 border-sky-200'
-                    }`}
-                  >
-                    {selectedFinding.severity}
-                  </span>
-                  <span className="font-bold text-[#0F172A]">
-                    {detectorTypeLabel(selectedFinding.type)}
-                  </span>
-                  <span className="font-mono text-slate-400">&rarr; {selectedFinding.placeholder}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedFindingId(null)}
-                  className="text-slate-400 hover:text-slate-700 cursor-pointer"
-                >
-                  Close
-                </button>
-              </div>
-              <p className="text-slate-600">{selectedFinding.reason}</p>
-              <div className="flex flex-wrap items-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => handleMaskOne(selectedFinding)}
-                  className="px-3 py-1 rounded-full bg-[#183A63] hover:bg-[#0F172A] text-white font-semibold cursor-pointer"
-                >
-                  Mask as {selectedFinding.placeholder}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIgnoredValues((prev) => new Set(prev).add(selectedFinding.value));
-                    setSelectedFindingId(null);
-                  }}
-                  className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
-                >
-                  Ignore
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIgnoredTypes((prev) => new Set(prev).add(selectedFinding.type));
-                    setSelectedFindingId(null);
-                  }}
-                  className="px-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
-                >
-                  Ignore all {detectorTypeLabel(selectedFinding.type)}
-                </button>
-              </div>
-            </div>
-          )}
+          <textarea
+            value={replyInput}
+            onChange={(e) => setReplyInput(e.target.value)}
+            rows={4}
+            aria-label="Paste AI reply containing placeholders"
+            placeholder="Paste an AI response containing placeholders like [EMAIL_1] or [KEY_2] to restore original values locally..."
+            className="w-full rounded-xl bg-slate-950 border border-slate-800 p-3 font-mono text-xs text-slate-100 placeholder:text-slate-500"
+          />
 
-          {(ignoredTypes.size > 0 || ignoredValues.size > 0) && (
-            <div className="mt-2 text-xs text-slate-500 flex items-center gap-2">
-              <span>
-                Ignoring {ignoredTypes.size} type(s) and {ignoredValues.size} value(s).
+          <div className="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-2">
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-slate-400">
+                Restored output ({restoredOutput.restoredCount} replaced)
               </span>
               <button
                 type="button"
-                onClick={() => {
-                  setIgnoredTypes(new Set());
-                  setIgnoredValues(new Set());
+                disabled={!restoredOutput.restoredText}
+                onClick={async () => {
+                  await navigator.clipboard.writeText(restoredOutput.restoredText);
+                  setCopiedRestored(true);
+                  setTimeout(() => setCopiedRestored(false), 1800);
                 }}
-                className="text-[#3E9B8A] font-semibold hover:underline cursor-pointer"
+                className="text-sky-300 hover:text-sky-200 disabled:opacity-40 cursor-pointer"
               >
-                Reset ignores
+                {copiedRestored ? 'Copied!' : 'Copy restored'}
               </button>
             </div>
-          )}
-        </div>
-
-        {/* Right: Detected Sensitive Items List */}
-        <div className="lg:col-span-5 flex flex-col">
-          <div className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
-            <span>Detected Sensitive Items</span>
-            <span className="text-[11px] font-normal text-slate-400">Rules + Luhn + JWT</span>
-          </div>
-
-          <div className="flex-1 rounded-2xl border border-slate-200 bg-slate-50/40 p-3.5 space-y-2.5 max-h-[300px] overflow-y-auto">
-            {findings.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center py-8 px-4 text-slate-400">
-                <CheckCircle2 className="w-8 h-8 text-[#57B8A6] mb-2" aria-hidden="true" />
-                <p className="text-xs font-semibold text-slate-600">
-                  No patterned leaks found in current text
-                </p>
-                <p className="text-[11px] mt-1">
-                  Try one of the sample buttons above or paste your own text.
-                </p>
-              </div>
-            ) : (
-              findings.map((f) => {
-                const badgeColors =
-                  f.severity === 'critical'
-                    ? 'bg-rose-100 text-rose-700 border-rose-200'
-                    : f.severity === 'high'
-                      ? 'bg-amber-100 text-amber-800 border-amber-200'
-                      : 'bg-sky-100 text-sky-700 border-sky-200';
-                const isSelected = selectedFindingId === f.id;
-                return (
-                  <div
-                    key={f.id}
-                    className={`p-3 rounded-xl bg-white border shadow-xs flex items-start justify-between gap-2.5 transition-colors ${
-                      isSelected ? 'border-[#57B8A6] ring-1 ring-[#57B8A6]' : 'border-slate-200/90'
-                    }`}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setSelectedFindingId(isSelected ? null : f.id)}
-                      className="min-w-0 flex-1 text-left cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border ${badgeColors}`}
-                        >
-                          {f.severity}
-                        </span>
-                        <span className="text-xs font-semibold text-slate-800 truncate">
-                          {detectorTypeLabel(f.type)}
-                        </span>
-                      </div>
-                      <div className="font-mono text-[11px] text-slate-500 truncate">{f.value}</div>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => handleMaskOne(f)}
-                      className="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-[#183A63] text-slate-700 hover:text-white transition-colors cursor-pointer"
-                    >
-                      Mask
-                    </button>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Reversible Local Restore Drawer */}
-      {showRestoreDrawer && (
-        <section
-          aria-label="Restore placeholders panel"
-          className="p-4 rounded-2xl bg-[#E8F7F4]/70 border border-[#57B8A6]/40 space-y-3"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#183A63]">
-              Reversible Local Restore ({maskMap.size} placeholder(s) held in memory only)
-            </span>
-            <span className="text-[11px] text-slate-600">
-              Paste an AI reply below—or leave blank to preview restoring your current masked draft
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <textarea
-              value={replyInput}
-              onChange={(e) => setReplyInput(e.target.value)}
-              rows={3}
-              aria-label="Paste AI reply containing placeholders"
-              placeholder="Paste an AI reply with [EMAIL_1], [KEY_2]... (optional)"
-              className="w-full rounded-xl bg-white border border-slate-200 p-3 font-mono text-xs text-slate-800 placeholder:text-slate-400"
-            />
-            <div className="rounded-xl bg-white border border-slate-200/90 p-3 space-y-1.5">
-              <div className="flex items-center justify-between text-[11px]">
-                <span className="text-slate-500 font-semibold">
-                  Restored locally ({restoredOutput.restoredCount} replaced)
-                </span>
-                <button
-                  type="button"
-                  disabled={!restoredOutput.restoredText}
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(restoredOutput.restoredText);
-                    setCopiedRestored(true);
-                    setTimeout(() => setCopiedRestored(false), 1800);
-                  }}
-                  className="text-[#183A63] font-semibold hover:underline disabled:opacity-40 cursor-pointer"
-                >
-                  {copiedRestored ? 'Copied!' : 'Copy restored'}
-                </button>
-              </div>
-              <p className="font-mono text-xs text-slate-800 whitespace-pre-wrap break-words max-h-24 overflow-y-auto">
-                {maskMap.size === 0
-                  ? 'Click "Mask All" first—then VIGIL shows how placeholders turn back into original values locally.'
-                  : restoredOutput.restoredText}
-              </p>
-            </div>
+            <p className="font-mono text-xs text-slate-200 whitespace-pre-wrap break-words min-h-[48px]">
+              {restoredOutput.restoredText || 'Restored text will appear here.'}
+            </p>
           </div>
         </section>
-      )}
 
-      {/* Practice Chat */}
-      <PracticeChat maskMap={maskMap} onUpdateMaskMap={setMaskMap} draftFromGuard={text} />
-
-      <p className="text-xs text-slate-500 flex items-center gap-1.5">
-        <Info className="w-4 h-4 text-[#57B8A6] shrink-0" aria-hidden="true" />
-        <span>
-          Honest note: Pattern &amp; entropy checks reduce accidental leaks before sending—always
-          review sensitive payloads before sharing.
-        </span>
-      </p>
+        <PracticeChat
+          maskMap={maskMap}
+          onUpdateMaskMap={setMaskMap}
+          draftFromGuard={text}
+        />
+      </div>
     </div>
   );
 }

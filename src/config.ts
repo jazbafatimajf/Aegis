@@ -1,8 +1,9 @@
 export const APP_CONFIG = {
-  name: 'VIGIL',
-  tagline: 'Protect your AI from both sides.',
+  name: 'Aegis',
+  tagline:
+    'Protect your AI from both sides: what you send in, and what your AI can be tricked into saying.',
   shortDescription:
-    'VIGIL catches leaked secrets before they leave your browser, redacts sensitive files locally, and red-teams your system prompts against 24 OWASP LLM attacks.',
+    'Local-first AI leak guard, file & screenshot redactor, and live prompt-attack scanner & hardener powered by Supabase.',
   attackSetVersion: 'v1.0.0',
   maxPromptChars: 8000,
   quickAttackCount: 10,
@@ -18,5 +19,5 @@ export const APP_CONFIG = {
   },
   ocrMaxDimension: 2200,
   ocrMaxBytes: 12 * 1024 * 1024,
-  demoSiteUrl: 'https://vigil-ai-guard.vercel.app',
+  demoSiteUrl: 'https://aegis-ai-guard.vercel.app',
 } as const;

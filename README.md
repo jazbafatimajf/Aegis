@@ -1,8 +1,8 @@
-# VIGIL
+# Aegis
 
 > **Protect your AI from both sides: what you send in, and what your AI can be tricked into saying.**
 
-VIGIL is a privacy-first AI security toolkit combining:
+Aegis is a privacy-first AI security toolkit combining:
 1. **Input Guard (100% local in browser):** Grammarly-style mirrored underline editor catching emails, international/Pakistani phones, Luhn-validated cards, mod-97 IBANs, Pakistan CNICs, US SSNs, IPv4s, API keys (OpenAI, AWS, GitHub, Google, Stripe, Slack, Bearer), JWTs (with `service_role` escalation), PEM private keys, database URIs, password phrases, and high-entropy secrets—plus reversible in-memory masking/restore and a built-in local **Practice Chat**.
 2. **File & Screenshot Guard (100% local in browser):** Inspects text/code/`.env`/JSON/CSV/logs, Zip archives (50 MB / 500 files / compression-ratio bomb protection / encrypted warning), images (EXIF GPS/device/timestamp warning, canvas metadata strip, Tesseract OCR word-bounding-box blackouts), and PDF/DOCX text extraction reports.
 3. **Prompt Attack Scanner ("Test my AI"):** Original 24-attack OWASP LLM-aligned evaluation suite with a brisk **Quick mode (10 attacks, default)** and **Full mode (24 attacks)**. Uses a two-tier judge (deterministic Tier 1 first; Tier 2 LLM JSON judge only on `unclear`) and streams verdicts and ephemeral replies via Supabase Realtime.

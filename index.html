@@ -1,41 +1,35 @@
 <!doctype html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://cdn.jsdelivr.net https://tessdata.projectnaptha.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self';"
     />
-    <title>VIGIL — Protect your AI from both sides</title>
+    <title>Aegis — Protect Your AI From Both Sides</title>
     <meta
       name="description"
-      content="VIGIL catches leaked secrets before they leave your browser, redacts sensitive files locally, and red-teams your system prompts against 24 OWASP LLM attacks."
+      content="Local-first AI leak guard, file & screenshot redactor, and live prompt-attack scanner & hardener. Catch secrets before you send, and harden your system prompt against attacks."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="VIGIL — Protect your AI from both sides" />
+    <meta property="og:title" content="Aegis — Protect Your AI From Both Sides" />
     <meta
       property="og:description"
-      content="Local-first AI leak guard, file & screenshot redactor, and live prompt-attack scanner & hardener powered by Supabase."
+      content="Protect your AI from both sides: what you send in, and what your AI can be tricked into saying. Runs detection locally in your browser."
     />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="VIGIL — AI Input Guard & Prompt Hardener" />
+    <meta name="twitter:title" content="Aegis — AI Input Guard & Prompt Hardener" />
     <meta
       name="twitter:description"
       content="Catch secrets & PII locally before pasting into AI, redact screenshots & zips, and test + harden system prompts live."
     />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
     <link
       rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><polygon points='48,7 16,22 25,41' fill='%2357B8A6'/><polygon points='52,8 85,33 38,32' fill='%2357B8A6'/><polygon points='86,36 78,76 62,35' fill='%2357B8A6'/><polygon points='75,78 39,92 60,57' fill='%2357B8A6'/><polygon points='36,91 10,63 53,66' fill='%2357B8A6'/><polygon points='10,60 18,25 32,62' fill='%2357B8A6'/><polygon points='50,31 66.5,40.5 66.5,59.5 50,69 33.5,59.5 33.5,40.5' fill='%2357B8A6'/><circle cx='50' cy='50' r='7.5' fill='%23183A63'/><circle cx='59.5' cy='40.5' r='3.8' fill='%23FFFFFF'/></svg>"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230b1220'/><path d='M50 14L82 28V50C82 69 68 83 50 88C32 83 18 69 18 50V28L50 14Z' fill='%2310b981' fill-opacity='0.2' stroke='%2334d399' stroke-width='5'/><path d='M38 51L46 59L64 41' fill='none' stroke='%2334d399' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>"
     />
   </head>
-  <body class="bg-white text-slate-900 font-sans antialiased selection:bg-[#57B8A6]/20 selection:text-[#183A63]">
+  <body class="bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-100">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

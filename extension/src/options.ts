@@ -80,7 +80,7 @@ async function initOptions() {
       telemetryOptIn: Boolean(telemetryCheck?.checked),
       supabaseUrl: (urlInput?.value ?? '').trim(),
       supabaseAnonKey: (keyInput?.value ?? '').trim(),
-      webAppUrl: (webAppInput?.value ?? '').trim() || 'https://vigil-ai-guard.vercel.app',
+      webAppUrl: (webAppInput?.value ?? '').trim() || 'https://aegis-ai-guard.vercel.app',
     }).then(() => {
       if (statusEl) {
         statusEl.textContent = 'Saved!';

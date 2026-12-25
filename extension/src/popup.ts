@@ -28,7 +28,7 @@ async function initPopup() {
   }
 
   if (webAppLink) {
-    webAppLink.href = settings.webAppUrl || 'https://vigil-ai-guard.vercel.app';
+    webAppLink.href = settings.webAppUrl || 'https://aegis-ai-guard.vercel.app';
   }
 
   optionsBtn?.addEventListener('click', () => {

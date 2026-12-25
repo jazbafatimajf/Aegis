@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: ExtensionSettings = {
   telemetryOptIn: false,
   supabaseUrl: '',
   supabaseAnonKey: '',
-  webAppUrl: 'https://vigil-ai-guard.vercel.app',
+  webAppUrl: 'https://aegis-ai-guard.vercel.app',
   sites: DEFAULT_SITES,
   localMaskedCount: 0,
 };
