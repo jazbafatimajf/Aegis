@@ -18,5 +18,8 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Vercel
+.vercel
+
 # Supabase local temp
 supabase/.temp/
