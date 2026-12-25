@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Shield, ShieldAlert, Lock, Sparkles } from 'lucide-react';
+import { ShieldAlert, Lock, Sparkles } from 'lucide-react';
 import { APP_CONFIG } from '../config';
 import {
   computeCombinedSafetyScore,
@@ -154,10 +154,12 @@ export function App() {
 
       <header className="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-30">
         <div className="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-              <Shield className="w-5 h-5" aria-hidden="true" />
-            </div>
+          <div className="flex items-center gap-3">
+            <img
+              src="/aegis-mark.png"
+              alt="Aegis logo"
+              className="w-10 h-10 object-contain drop-shadow-[0_0_8px_rgba(34,211,238,0.28)]"
+            />
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-bold tracking-tight text-lg text-white">

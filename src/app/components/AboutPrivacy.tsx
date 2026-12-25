@@ -5,14 +5,23 @@ export function AboutPrivacy() {
   return (
     <div className="space-y-5">
       <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 space-y-3">
-        <div className="flex items-center gap-2">
-          <Lock className="w-5 h-5 text-emerald-400" aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-white">Privacy &amp; Local-First Design</h2>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-2 flex-1 min-w-[240px]">
+            <div className="flex items-center gap-2">
+              <Lock className="w-5 h-5 text-emerald-400" aria-hidden="true" />
+              <h2 className="text-lg font-semibold text-white">Privacy &amp; Local-First Design</h2>
+            </div>
+            <p className="text-sm text-slate-300">
+              {APP_CONFIG.name} is built to reduce accidental leaks on both sides of AI workflows
+              without becoming a data-collection risk itself.
+            </p>
+          </div>
+          <img
+            src="/aegis-logo.jpg"
+            alt="Aegis Privacy-First AI Security"
+            className="h-20 w-auto rounded-xl border border-slate-700/80 bg-white p-1.5 object-contain"
+          />
         </div>
-        <p className="text-sm text-slate-300">
-          {APP_CONFIG.name} is built to reduce accidental leaks on both sides of AI workflows
-          without becoming a data-collection risk itself.
-        </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
           <div className="rounded-xl border border-slate-800 bg-slate-950 p-3.5 space-y-1.5">
